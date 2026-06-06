@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist Diário - Operação Reset</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --card2: #1f2937;
+      --text: #f9fafb;
+      --muted: #cbd5e1;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --border: rgba(255,255,255,.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #020617, #0f172a);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 24px 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: .5px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.8rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .progress-wrap {
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      overflow: hidden;
+      height: 18px;
+      border: 1px solid var(--border);
+      margin: 12px 0 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      transition: width .3s ease;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-weight: bold;
+      color: white;
+      background: var(--card2);
+      border: 1px solid var(--border);
+    }
+
+    button:hover { filter: brightness(1.1); }
+    .btn-reset { background: #7f1d1d; }
+    .btn-print { background: #1d4ed8; }
+    .btn-top { background: #166534; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    section {
+      background: rgba(17, 24, 39, .92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+
+    section.full { grid-column: 1 / -1; }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rule {
+      border-left: 4px solid var(--danger);
+    }
+
+    .task {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .task:last-child { border-bottom: none; }
+
+    input[type="checkbox"] {
+      margin-top: 2px;
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    label {
+      cursor: pointer;
+      line-height: 1.35;
+      color: #f3f4f6;
+    }
+
+    .task input:checked + label {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: #020617;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      outline: none;
+      resize: vertical;
+      min-height: 90px;
+      font-size: 1rem;
+    }
+
+    .date-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .date-box input {
+      background: #020617;
+      color: white;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 12px;
+    }
+
+    .quote {
+      background: rgba(34,197,94,.12);
+      border: 1px solid rgba(34,197,94,.35);
+      padding: 14px;
+      border-radius: 14px;
+      color: #dcfce7;
+      margin-bottom: 18px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 0 10px;
+      font-size: .9rem;
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 12px; }
+      .grid, .dashboard { grid-template-columns: 1fr; }
+      h1 { font-size: 1.6rem; }
+      section.full { grid-column: auto; }
+    }
+
+    @media print {
+      body { background: white; color: black; }
+      section, .stat, .quote { background: white; color: black; border: 1px solid #ccc; box-shadow: none; }
+      button, .progress-wrap { display: none; }
+      label, h1, h2, .subtitle, footer { color: black; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>OPERAÇÃO RESET</h1>
+      <p class="subtitle">Checklist diário para colocar sua vida em ordem: finanças, saúde, fé, foco e renda extra.</p>
+    </header>
+
+    <div class="quote">“Hoje eu não negocio com a minha antiga versão.”</div>
+
+    <div class="date-box">
+      <label for="data">Data:</label>
+      <input type="date" id="data" />
+      <label for="humor">Humor do dia:</label>
+      <input type="text" id="humor" placeholder="Ex: focado, cansado, ansioso..." />
+    </div>
+
+    <div class="dashboard">
+      <div class="stat"><strong id="doneCount">0</strong>Concluídas</div>
+      <div class="stat"><strong id="totalCount">0</strong>Total</div>
+      <div class="stat"><strong id="percentCount">0%</strong>Progresso</div>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+    <div class="actions">
+      <button class="btn-reset" onclick="resetChecklist()">Resetar checklist de hoje</button>
+      <button class="btn-print" onclick="window.print()">Imprimir / Salvar PDF</button>
+      <button class="btn-top" onclick="markEssentials()">Marcar essenciais do dia</button>
+    </div>
+
+    <div class="grid">
+      <section class="rule full">
+        <h2>🚫 Regras não negociáveis</h2>
+        <div class="task"><input type="checkbox" id="r1"><label for="r1">Não apostar nenhum real.</label></div>
+        <div class="task"><input type="checkbox" id="r2"><label for="r2">Não baixar aplicativos de apostas.</label></div>
+        <div class="task"><input type="checkbox" id="r3"><label for="r3">Não pegar empréstimos.</label></div>
+        <div class="task"><input type="checkbox" id="r4"><label for="r4">Não comprar nada parcelado.</label></div>
+        <div class="task"><input type="checkbox" id="r5"><label for="r5">Anotar todos os gastos.</label></div>
+        <div class="task"><input type="checkbox" id="r6"><label for="r6">Dormir antes das 22h30.</label></div>
+      </section>
+
+      <section>
+        <h2>🌅 Manhã</h2>
+        <div class="task"><input type="checkbox" id="m1"><label for="m1">Levantar sem apertar soneca.</label></div>
+        <div class="task"><input type="checkbox" id="m2"><label for="m2">Arrumar a cama.</label></div>
+        <div class="task"><input type="checkbox" id="m3"><label for="m3">Beber 500ml de água.</label></div>
+        <div class="task"><input type="checkbox" id="m4"><label for="m4">Fazer oração por 5 minutos.</label></div>
+        <div class="task"><input type="checkbox" id="m5"><label for="m5">Ler 1 capítulo da Bíblia.</label></div>
+        <div class="task"><input type="checkbox" id="m6"><label for="m6">Caminhar ou alongar por 10 minutos.</label></div>
+        <div class="task"><input type="checkbox" id="m7"><label for="m7">Trabalhar no Sistema CT por 30 minutos.</label></div>
+        <div class="task"><input type="checkbox" id="m8"><label for="m8">Definir as 3 tarefas mais importantes do dia.</label></div>
+      </section>
+
+      <section>
+        <h2>💼 Durante o trabalho</h2>
+        <div class="task"><input type="checkbox" id="t1"><label for="t1">Não abrir aplicativos ou conteúdos de apostas.</label></div>
+        <div class="task"><input type="checkbox" id="t2"><label for="t2">Registrar qualquer gasto imediatamente.</label></div>
+        <div class="task"><input type="checkbox" id="t3"><label for="t3">Beber pelo menos 2 litros de água no dia.</label></div>
+        <div class="task"><input type="checkbox" id="t4"><label for="t4">Fazer uma escolha alimentar melhor no almoço.</label></div>
+        <div class="task"><input type="checkbox" id="t5"><label for="t5">Usar redes sociais apenas em horários definidos.</label></div>
+        <div class="task"><input type="checkbox" id="t6"><label for="t6">Evitar compras por impulso.</label></div>
+      </section>
+
+      <section>
+        <h2>🌙 Noite</h2>
+        <div class="task"><input type="checkbox" id="n1"><label for="n1">Dar aula de jiu-jitsu kids, se for segunda, quarta ou sexta.</label></div>
+        <div class="task"><input type="checkbox" id="n2"><label for="n2">Treinar pelo menos 30 minutos, se não tiver aula.</label></div>
+        <div class="task"><input type="checkbox" id="n3"><label for="n3">Estudar inglês por 20 minutos.</label></div>
+        <div class="task"><input type="checkbox" id="n4"><label for="n4">Trabalhar 30 minutos no Sistema CT ou vendas.</label></div>
+        <div class="task"><input type="checkbox" id="n5"><label for="n5">Conversar com a namorada sem celular por perto.</label></div>
+        <div class="task"><input type="checkbox" id="n6"><label for="n6">Preparar roupa, mochila e prioridades do dia seguinte.</label></div>
+        <div class="task"><input type="checkbox" id="n7"><label for="n7">Dormir antes das 22h30.</label></div>
+      </section>
+
+      <section>
+        <h2>🥗 Alimentação</h2>
+        <div class="task"><input type="checkbox" id="a1"><label for="a1">Comer proteína em pelo menos 3 refeições.</label></div>
+        <div class="task"><input type="checkbox" id="a2"><label for="a2">Comer uma fruta.</label></div>
+        <div class="task"><input type="checkbox" id="a3"><label for="a3">Não tomar refrigerante.</label></div>
+        <div class="task"><input type="checkbox" id="a4"><label for="a4">Não comprar doces por impulso.</label></div>
+        <div class="task"><input type="checkbox" id="a5"><label for="a5">Não usar comida para aliviar ansiedade.</label></div>
+        <div class="task"><input type="checkbox" id="a6"><label for="a6">Comer devagar e sem ficar rolando feed.</label></div>
+      </section>
+
+      <section>
+        <h2>💰 Financeiro</h2>
+        <div class="task"><input type="checkbox" id="f1"><label for="f1">Conferir saldo bancário.</label></div>
+        <div class="task"><input type="checkbox" id="f2"><label for="f2">Registrar todos os gastos do dia.</label></div>
+        <div class="task"><input type="checkbox" id="f3"><label for="f3">Não fazer compras por impulso.</label></div>
+        <div class="task"><input type="checkbox" id="f4"><label for="f4">Não apostar.</label></div>
+        <div class="task"><input type="checkbox" id="f5"><label for="f5">Verificar objetivo financeiro da semana.</label></div>
+      </section>
+
+      <section class="full">
+        <h2>📅 Checklist semanal - Domingo</h2>
+        <div class="task"><input type="checkbox" id="s1"><label for="s1">Revisar gastos da semana.</label></div>
+        <div class="task"><input type="checkbox" id="s2"><label for="s2">Atualizar valor das dívidas.</label></div>
+        <div class="task"><input type="checkbox" id="s3"><label for="s3">Atualizar reserva de emergência.</label></div>
+        <div class="task"><input type="checkbox" id="s4"><label for="s4">Organizar agenda da semana.</label></div>
+        <div class="task"><input type="checkbox" id="s5"><label for="s5">Definir metas da semana.</label></div>
+        <div class="task"><input type="checkbox" id="s6"><label for="s6">Entrar em contato com pelo menos 5 possíveis clientes.</label></div>
+        <div class="task"><input type="checkbox" id="s7"><label for="s7">Publicar 3 conteúdos relacionados ao projeto.</label></div>
+      </section>
+
+      <section class="full">
+        <h2>📝 Anotações do dia</h2>
+        <textarea id="notes" placeholder="Escreva aqui: gastos, vitórias, quedas, pensamentos, ideias, dívidas pagas, aprendizados..."></textarea>
+      </section>
+    </div>
+
+    <footer>Checklist criado para sua fase de reconstrução. O foco é constância, não perfeição.</footer>
+  </div>
+
+  <script>
+    const today = new Date().toISOString().slice(0, 10);
+    const dateInput = document.getElementById('data');
+    dateInput.value = localStorage.getItem('reset_data') || today;
+
+    function storageKey(id) {
+      return `reset_${dateInput.value}_${id}`;
+    }
+
+    function allCheckboxes() {
+      return Array.from(document.querySelectorAll('input[type="checkbox"]'));
+    }
+
+    function updateProgress() {
+      const boxes = allCheckboxes();
+      const done = boxes.filter(box => box.checked).length;
+      const total = boxes.length;
+      const percent = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('doneCount').textContent = done;
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('percentCount').textContent = percent + '%';
+      document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    function loadState() {
+      allCheckboxes().forEach(box => {
+        box.checked = localStorage.getItem(storageKey(box.id)) === 'true';
+      });
+      document.getElementById('notes').value = localStorage.getItem(storageKey('notes')) || '';
+      document.getElementById('humor').value = localStorage.getItem(storageKey('humor')) || '';
+      updateProgress();
+    }
+
+    function saveState() {
+      allCheckboxes().forEach(box => {
+        localStorage.setItem(storageKey(box.id), box.checked);
+      });
+      localStorage.setItem(storageKey('notes'), document.getElementById('notes').value);
+      localStorage.setItem(storageKey('humor'), document.getElementById('humor').value);
+      localStorage.setItem('reset_data', dateInput.value);
+      updateProgress();
+    }
+
+    function resetChecklist() {
+      if (!confirm('Tem certeza que deseja resetar o checklist desta data?')) return;
+      allCheckboxes().forEach(box => {
+        box.checked = false;
+        localStorage.removeItem(storageKey(box.id));
+      });
+      document.getElementById('notes').value = '';
+      document.getElementById('humor').value = '';
+      localStorage.removeItem(storageKey('notes'));
+      localStorage.removeItem(storageKey('humor'));
+      updateProgress();
+    }
+
+    function markEssentials() {
+      ['r1','r5','f2','f4','m4','m5','a3','a4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = true;
+      });
+      saveState();
+    }
+
+    allCheckboxes().forEach(box => box.addEventListener('change', saveState));
+    document.getElementById('notes').addEventListener('input', saveState);
+    document.getElementById('humor').addEventListener('input', saveState);
+    dateInput.addEventListener('change', () => {
+      localStorage.setItem('reset_data', dateInput.value);
+      loadState();
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
